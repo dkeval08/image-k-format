@@ -34,11 +34,8 @@
     border-color: var(--line);
   }
 
-  html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 6rem;
-  }
-
+  /* Smooth scrolling is handled by Lenis. Each section carries scroll-mt-20,
+     which keeps both Lenis and native anchor jumps clear of the header. */
   body {
     min-height: 100svh;
     background: var(--canvas);

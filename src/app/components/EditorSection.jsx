@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import axios from "axios";
 import { AnimatePresence, motion } from "framer-motion";
@@ -28,6 +28,12 @@ import { Card } from "./ui/card";
 import { Input } from "./ui/input";
 import { Switch } from "./ui/switch";
 import { cn } from "@/app/lib/utils";
+import {
+  API_BASE_URL,
+  uploadErrorMessage,
+  uploadImage,
+  warmUpApi,
+} from "@/app/lib/api";
 
 const STEPS = [
   { id: 1, label: "Upload" },
@@ -65,12 +71,14 @@ const EditorSection = () => {
   const [uploadedImage, setUploadedImage] = useState(null);
   const [transformedImage, setTransformedImage] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState(null);
   const [selectedOperation, setSelectedOperation] = useState(null);
   const [transformations, setTransformations] = useState(emptyTransformations);
 
-  const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL
-    ? `${process.env.NEXT_PUBLIC_API_URL}/media`
-    : "http://localhost:8000/api/media";
+  // Wake the free backend while the visitor is still reading the hero.
+  useEffect(() => {
+    warmUpApi();
+  }, []);
 
   // Step 1 — upload
   const onDrop = useCallback(async (acceptedFiles) => {
@@ -78,22 +86,23 @@ const EditorSection = () => {
     if (!file) return;
 
     setLoading(true);
-    const formData = new FormData();
-    formData.append("image", file);
+    setUploadStatus(null);
 
     try {
-      const response = await axios.post(`${API_BASE_URL}/upload`, formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
+      const data = await uploadImage(file, {
+        onRetry: (attempt) =>
+          setUploadStatus(
+            `Waking the image server — retry ${attempt} of 3…`,
+          ),
       });
 
-      setUploadedImage(response.data);
+      setUploadedImage(data);
       setCurrentStep(2);
     } catch (error) {
       console.error("Upload error:", error);
-      alert("Failed to upload image");
+      alert(uploadErrorMessage(error));
     } finally {
+      setUploadStatus(null);
       setLoading(false);
     }
   }, []);
@@ -114,9 +123,11 @@ const EditorSection = () => {
     setSelectedOperation("optimize");
 
     try {
-      const response = await axios.post(`${API_BASE_URL}/optimize`, {
-        public_id: uploadedImage.public_id,
-      });
+      const response = await axios.post(
+        `${API_BASE_URL}/optimize`,
+        { public_id: uploadedImage.public_id },
+        { timeout: 60000 },
+      );
 
       setTransformedImage(response.data);
       setCurrentStep(3);
@@ -135,9 +146,11 @@ const EditorSection = () => {
     setSelectedOperation("remove-bg");
 
     try {
-      const response = await axios.post(`${API_BASE_URL}/remove-background`, {
-        public_id: uploadedImage.public_id,
-      });
+      const response = await axios.post(
+        `${API_BASE_URL}/remove-background`,
+        { public_id: uploadedImage.public_id },
+        { timeout: 60000 },
+      );
 
       setTransformedImage(response.data);
       setCurrentStep(3);
@@ -155,10 +168,14 @@ const EditorSection = () => {
 
     setLoading(true);
     try {
-      const response = await axios.post(`${API_BASE_URL}/transform`, {
-        public_id: uploadedImage.public_id,
-        transformations,
-      });
+      const response = await axios.post(
+        `${API_BASE_URL}/transform`,
+        {
+          public_id: uploadedImage.public_id,
+          transformations,
+        },
+        { timeout: 60000 },
+      );
 
       setTransformedImage(response.data);
     } catch (error) {
@@ -368,7 +385,8 @@ const EditorSection = () => {
                               Reading your image…
                             </p>
                             <p className="mt-1.5 font-mono text-[9.5px] text-white/30">
-                              uploading and preparing the canvas
+                              {uploadStatus ||
+                                "uploading and preparing the canvas"}
                             </p>
                           </div>
                         ) : (
