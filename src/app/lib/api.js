@@ -1,21 +1,28 @@
 import axios from "axios";
 
-const LOCAL_API = "http://localhost:8000/api";
-const PRODUCTION_API = "https://image-k-format-backend.onrender.com/api";
+// The Next rewrite in next.config.mjs forwards /backend/* to the Render API.
+// Talking to our own origin avoids cross-site DNS, CORS and cold-connection
+// failures that made the upload request fail before it reached the server.
+const PROXY_ORIGIN = "/backend";
 
-/**
- * One place for the backend address. The production URL is the fallback so a
- * missing Vercel env var can never point the live site at localhost.
- */
-export const API_ORIGIN = (
-  process.env.NEXT_PUBLIC_API_URL ||
-  (process.env.NODE_ENV === "development" ? LOCAL_API : PRODUCTION_API)
-).replace(/\/+$/, "");
+// Optional escape hatch for a local backend or direct-backend debugging.
+const DIRECT_ORIGIN = process.env.NEXT_PUBLIC_API_DIRECT_URL;
+
+export const API_ORIGIN = (DIRECT_ORIGIN || PROXY_ORIGIN).replace(/\/+$/, "");
 
 export const API_BASE_URL = `${API_ORIGIN}/media`;
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 export const UPLOAD_TIMEOUT_MS = 120000;
+const SIGNATURE_TIMEOUT_MS = 45000;
 const UPLOAD_ATTEMPTS = 3;
+const RETRYABLE_STATUS = new Set([408, 425, 429, 502, 503, 504]);
+
+function isRetryableRequest(error) {
+  if (!error.response) return true;
+  return (
+    RETRYABLE_STATUS.has(error.response.status) || error.response.status >= 500
+  );
+}
 
 const api = axios.create({
   baseURL: API_ORIGIN,
@@ -57,6 +64,27 @@ export function warmUpApi() {
   }
 }
 
+async function fetchUploadSignature({ onRetry } = {}) {
+  for (let attempt = 1; attempt <= UPLOAD_ATTEMPTS; attempt += 1) {
+    try {
+      const { data } = await axios.post(`${API_BASE_URL}/signature`, null, {
+        timeout: SIGNATURE_TIMEOUT_MS,
+      });
+      return data;
+    } catch (error) {
+      // A sleeping backend produces a request with no response at all, and
+      // the proxy reports a sleeping instance as 502/503/504. Retry those,
+      // but never retry a real answer from the API such as a 413.
+      if (!isRetryableRequest(error) || attempt === UPLOAD_ATTEMPTS) throw error;
+
+      onRetry?.(attempt + 1, "server");
+      await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
+    }
+  }
+
+  throw new Error("Could not get an upload signature");
+}
+
 export async function uploadImage(file, { onRetry } = {}) {
   if (file.size > MAX_UPLOAD_BYTES) {
     const error = new Error("Image is larger than 10 MB");
@@ -64,22 +92,44 @@ export async function uploadImage(file, { onRetry } = {}) {
     throw error;
   }
 
+  // Only the signature request goes through our backend. The image itself is
+  // sent straight to Cloudinary, so a sleeping server or proxy body limit can
+  // never block a photo upload.
+  const signature = await fetchUploadSignature({ onRetry });
+
   const formData = new FormData();
-  formData.append("image", file);
+  formData.append("file", file);
+  formData.append("api_key", signature.apiKey);
+  formData.append("timestamp", String(signature.timestamp));
+  formData.append("folder", signature.folder);
+  formData.append("signature", signature.signature);
 
   for (let attempt = 1; attempt <= UPLOAD_ATTEMPTS; attempt += 1) {
     try {
-      const { data } = await axios.post(`${API_BASE_URL}/upload`, formData, {
-        timeout: UPLOAD_TIMEOUT_MS,
-      });
-      return data;
-    } catch (error) {
-      // A sleeping backend produces a request with no response at all. Retry
-      // those, but never retry a real 4xx/5xx answer from the API.
-      const isNetworkFailure = !error.response;
-      if (!isNetworkFailure || attempt === UPLOAD_ATTEMPTS) throw error;
+      const { data } = await axios.post(
+        `https://api.cloudinary.com/v1_1/${signature.cloudName}/image/upload`,
+        formData,
+        { timeout: UPLOAD_TIMEOUT_MS },
+      );
 
-      onRetry?.(attempt + 1);
+      return {
+        success: true,
+        url: data.secure_url,
+        public_id: data.public_id,
+        original: {
+          width: data.width,
+          height: data.height,
+          format: data.format,
+          size: data.bytes,
+        },
+      };
+    } catch (error) {
+      if (!isRetryableRequest(error) || attempt === UPLOAD_ATTEMPTS) {
+        error.uploadStage = "cloudinary";
+        throw error;
+      }
+
+      onRetry?.(attempt + 1, "upload");
       await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
     }
   }
@@ -97,6 +147,9 @@ export function uploadErrorMessage(error) {
   }
 
   if (!error?.response) {
+    if (error?.uploadStage === "cloudinary") {
+      return "Couldn't send the image to secure storage. Check your connection and try again.";
+    }
     return "Couldn't reach the image server. It may be waking up — please try again in a few seconds.";
   }
 
@@ -104,7 +157,13 @@ export function uploadErrorMessage(error) {
     return "That image is too large for the server.";
   }
 
-  const serverMessage = error.response.data?.error;
+  if ([502, 503, 504].includes(error.response.status)) {
+    return "The image server is unavailable right now. Please try again in a moment.";
+  }
+
+  const apiError = error.response.data?.error;
+  const serverMessage =
+    typeof apiError === "string" ? apiError : apiError?.message;
   if (serverMessage) return `Upload failed: ${serverMessage}`;
 
   return "Upload failed. Please try a different image.";
