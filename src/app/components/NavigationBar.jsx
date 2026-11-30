@@ -22,10 +22,17 @@ export default function NavigationBar({ scrollToSection }) {
     const ids = ["hero", ...LINKS.map((link) => link.id)];
     const onScroll = () => {
       setScrolled(window.scrollY > 14);
+      // Pick the section closest to the reading line. The sections are not in
+      // the same order as the links, so "last one above the line" lit the
+      // wrong item once the studio scrolled under the header.
       let current = "hero";
+      let closest = -Infinity;
       for (const id of ids) {
         const element = document.getElementById(id);
-        if (element && element.getBoundingClientRect().top <= 150) {
+        if (!element) continue;
+        const top = element.getBoundingClientRect().top;
+        if (top <= 150 && top > closest) {
+          closest = top;
           current = id;
         }
       }
@@ -45,9 +52,9 @@ export default function NavigationBar({ scrollToSection }) {
     <header className="fixed inset-x-0 top-0 z-50">
       <div
         className={cn(
-          "border-b transition-[background-color,border-color,backdrop-filter] duration-500",
+          "border-b transition-[background-color,border-color] duration-500",
           scrolled
-            ? "border-white/[0.07] bg-canvas/75 backdrop-blur-xl"
+            ? "border-white/[0.07] bg-canvas/95"
             : "border-transparent bg-transparent",
         )}
       >
@@ -70,7 +77,7 @@ export default function NavigationBar({ scrollToSection }) {
 
           <nav
             aria-label="Main navigation"
-            className="hidden items-center gap-1 rounded-full border border-white/[0.07] bg-white/[0.025] p-1 backdrop-blur-md md:flex"
+            className="hidden items-center gap-1 rounded-full border border-white/[0.07] bg-white/[0.04] p-1 md:flex"
           >
             {LINKS.map((link) => (
               <button
@@ -137,7 +144,7 @@ export default function NavigationBar({ scrollToSection }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="border-b border-white/[0.07] bg-canvas/95 px-5 pb-5 pt-2 shadow-2xl backdrop-blur-xl md:hidden"
+            className="border-b border-white/[0.07] bg-canvas px-5 pb-5 pt-2 shadow-2xl md:hidden"
           >
             <nav className="flex flex-col gap-1">
               {LINKS.map((link, index) => (

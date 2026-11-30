@@ -15,7 +15,7 @@ export default function FooterSection({ scrollToSection }) {
   return (
     <footer className="relative px-5 pb-8 pt-8 sm:px-8">
       <div className="mx-auto max-w-6xl">
-        <div className="relative overflow-hidden rounded-[30px] border border-line bg-surface/65 px-6 py-12 text-center backdrop-blur-xl sm:px-10 sm:py-16">
+        <div className="relative overflow-hidden rounded-[30px] border border-line bg-surface/90 px-6 py-12 text-center sm:px-10 sm:py-16">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_100%_at_50%_0%,rgba(215,255,95,0.13),transparent_62%)]"

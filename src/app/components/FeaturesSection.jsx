@@ -137,10 +137,10 @@ function BackgroundVisual() {
       <div className="absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[20px] bg-gradient-to-br from-[#f2f4ea] to-[#b7c2a1] shadow-[0_18px_45px_-20px_rgba(0,0,0,0.9)]">
         <span className="font-display text-2xl font-normal italic text-[#1a1d16]">K</span>
       </div>
-      <span className="absolute bottom-2 left-2 rounded-full border border-white/[0.08] bg-black/40 px-2 py-0.5 font-mono text-[7px] uppercase tracking-[0.14em] text-white/45 backdrop-blur">
+      <span className="absolute bottom-2 left-2 rounded-full border border-white/[0.08] bg-black/65 px-2 py-0.5 font-mono text-[7px] uppercase tracking-[0.14em] text-white/55">
         transparent
       </span>
-      <span className="absolute right-2 top-2 rounded-full border border-lime/20 bg-lime/10 px-2 py-0.5 font-mono text-[7px] uppercase tracking-[0.14em] text-lime/80 backdrop-blur">
+      <span className="absolute right-2 top-2 rounded-full border border-lime/25 bg-[#101505]/85 px-2 py-0.5 font-mono text-[7px] uppercase tracking-[0.14em] text-lime/80">
         cut-out
       </span>
     </div>

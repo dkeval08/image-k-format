@@ -141,13 +141,13 @@ export default function HeroSection({ scrollToSection }) {
         >
           <div
             aria-hidden="true"
-            className="absolute -inset-8 -z-10 rounded-full bg-[radial-gradient(circle,rgba(215,255,95,0.14),transparent_66%)] blur-2xl"
+            className="absolute -inset-8 -z-10 rounded-full bg-[radial-gradient(circle,rgba(215,255,95,0.14),transparent_66%)]"
           />
 
           <motion.div
             animate={{ y: [0, -7, 0] }}
             transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
-            className="relative overflow-hidden rounded-[28px] border border-white/[0.09] bg-[#0d0f11]/90 shadow-[0_50px_120px_-45px_rgba(0,0,0,0.95)] backdrop-blur-2xl"
+            className="relative overflow-hidden rounded-[28px] border border-white/[0.09] bg-[#0d0f11] shadow-[0_50px_120px_-45px_rgba(0,0,0,0.95)]"
           >
             <div className="absolute inset-x-8 top-0 h-px studio-edge" />
 
@@ -210,15 +210,15 @@ export default function HeroSection({ scrollToSection }) {
                 <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_20%_0%,transparent_40%,rgba(8,9,10,0.55)_100%)]" />
 
                 <div className="absolute inset-y-0 left-1/2 w-px bg-white/60 shadow-[0_0_16px_rgba(255,255,255,0.4)]">
-                  <span className="absolute left-1/2 top-1/2 grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/40 bg-black/40 text-white/85 backdrop-blur">
+                  <span className="absolute left-1/2 top-1/2 grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/40 bg-black/70 text-white/85">
                     <GripVertical className="size-3.5" />
                   </span>
                 </div>
 
-                <span className="absolute left-2.5 top-2.5 rounded-full bg-black/35 px-2 py-0.5 text-[7.5px] uppercase tracking-[0.16em] text-white/60 backdrop-blur">
+                <span className="absolute left-2.5 top-2.5 rounded-full bg-black/65 px-2 py-0.5 text-[7.5px] uppercase tracking-[0.16em] text-white/70">
                   Original
                 </span>
-                <span className="absolute right-2.5 top-2.5 rounded-full border border-lime/25 bg-lime/15 px-2 py-0.5 text-[7.5px] uppercase tracking-[0.16em] text-lime backdrop-blur">
+                <span className="absolute right-2.5 top-2.5 rounded-full border border-lime/25 bg-[#101505]/85 px-2 py-0.5 text-[7.5px] uppercase tracking-[0.16em] text-lime">
                   WebP
                 </span>
 
@@ -275,7 +275,7 @@ export default function HeroSection({ scrollToSection }) {
           <motion.div
             animate={{ y: [0, 8, 0] }}
             transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
-            className="absolute -right-3 -top-5 hidden items-center gap-2 rounded-2xl border border-white/10 bg-[#0d0f11]/90 px-3 py-2 shadow-2xl backdrop-blur-xl sm:flex"
+            className="absolute -right-3 -top-5 hidden items-center gap-2 rounded-2xl border border-white/10 bg-[#0d0f11] px-3 py-2 shadow-2xl sm:flex"
           >
             <span className="grid size-7 place-items-center rounded-lg bg-lime/10 text-lime">
               <Sparkles className="size-3.5" />
@@ -293,7 +293,7 @@ export default function HeroSection({ scrollToSection }) {
           <motion.div
             animate={{ y: [0, -6, 0] }}
             transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
-            className="absolute -bottom-12 -left-5 hidden rounded-2xl border border-white/10 bg-[#0d0f11]/90 px-3 py-2.5 shadow-2xl backdrop-blur-xl sm:block"
+            className="absolute -bottom-12 -left-5 hidden rounded-2xl border border-white/10 bg-[#0d0f11] px-3 py-2.5 shadow-2xl sm:block"
           >
             <div className="flex items-center gap-2">
               <span className="flex -space-x-1.5">

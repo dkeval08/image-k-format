@@ -284,7 +284,7 @@ const EditorSection = () => {
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="overflow-hidden rounded-[30px] border border-line bg-surface/75 shadow-[0_40px_110px_-60px_rgba(0,0,0,1)] backdrop-blur-xl">
+              <div className="overflow-hidden rounded-[30px] border border-line bg-surface/95 shadow-[0_40px_110px_-60px_rgba(0,0,0,1)]">
                 <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-3">
                   <div className="flex items-center gap-2">
                     <span className="flex gap-1.5">
@@ -439,7 +439,7 @@ const EditorSection = () => {
                       alt="Uploaded"
                       className="max-h-[380px] w-auto max-w-full rounded-lg object-contain shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]"
                     />
-                    <span className="absolute left-2.5 top-2.5 rounded-full border border-white/10 bg-black/45 px-2 py-0.5 font-mono text-[7.5px] uppercase tracking-[0.14em] text-white/50 backdrop-blur">
+                    <span className="absolute left-2.5 top-2.5 rounded-full border border-white/10 bg-black/65 px-2 py-0.5 font-mono text-[7.5px] uppercase tracking-[0.14em] text-white/60">
                       Original
                     </span>
                   </div>

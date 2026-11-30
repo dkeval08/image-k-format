@@ -105,7 +105,7 @@ export default function AboutSection() {
         >
           <div
             aria-hidden="true"
-            className="absolute -inset-6 -z-10 rounded-full bg-[radial-gradient(circle,rgba(215,255,95,0.09),transparent_65%)] blur-2xl"
+            className="absolute -inset-6 -z-10 rounded-full bg-[radial-gradient(circle,rgba(215,255,95,0.09),transparent_65%)]"
           />
 
           <Card className="overflow-hidden p-4 sm:p-5">

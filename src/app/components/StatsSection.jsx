@@ -31,7 +31,7 @@ export default function StatsSection() {
       className="relative scroll-mt-20 px-5 py-8 sm:px-8 sm:py-12"
     >
       <div className="mx-auto max-w-6xl">
-        <div className="relative overflow-hidden rounded-[30px] border border-line bg-surface/60 backdrop-blur-xl">
+        <div className="relative overflow-hidden rounded-[30px] border border-line bg-surface/90">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_100%_at_85%_0%,rgba(215,255,95,0.1),transparent_58%),radial-gradient(60%_80%_at_0%_100%,rgba(140,232,255,0.06),transparent_60%)]"
