@@ -90,11 +90,9 @@ const EditorSection = () => {
 
     try {
       const data = await uploadImage(file, {
-        onRetry: (attempt, stage) =>
+        onRetry: (attempt) =>
           setUploadStatus(
-            stage === "server"
-              ? `Waking the image server — retry ${attempt} of 3…`
-              : `Retrying upload — attempt ${attempt} of 3…`,
+            `Waking the image server — retry ${attempt} of 3…`,
           ),
       });
 

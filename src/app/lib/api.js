@@ -13,7 +13,6 @@ export const API_ORIGIN = (DIRECT_ORIGIN || PROXY_ORIGIN).replace(/\/+$/, "");
 export const API_BASE_URL = `${API_ORIGIN}/media`;
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 export const UPLOAD_TIMEOUT_MS = 120000;
-const SIGNATURE_TIMEOUT_MS = 45000;
 const UPLOAD_ATTEMPTS = 3;
 const RETRYABLE_STATUS = new Set([408, 425, 429, 502, 503, 504]);
 
@@ -50,39 +49,16 @@ export function warmUpApi() {
   const ping = () => {
     fetch(`${API_ORIGIN}/health`, {
       method: "GET",
-      mode: "cors",
       cache: "no-store",
     }).catch(() => {
       // A failed wake-up is harmless; the upload call retries on its own.
     });
   };
 
-  if ("requestIdleCallback" in window) {
-    window.requestIdleCallback(ping, { timeout: 3500 });
-  } else {
-    window.setTimeout(ping, 2000);
-  }
-}
-
-async function fetchUploadSignature({ onRetry } = {}) {
-  for (let attempt = 1; attempt <= UPLOAD_ATTEMPTS; attempt += 1) {
-    try {
-      const { data } = await axios.post(`${API_BASE_URL}/signature`, null, {
-        timeout: SIGNATURE_TIMEOUT_MS,
-      });
-      return data;
-    } catch (error) {
-      // A sleeping backend produces a request with no response at all, and
-      // the proxy reports a sleeping instance as 502/503/504. Retry those,
-      // but never retry a real answer from the API such as a 413.
-      if (!isRetryableRequest(error) || attempt === UPLOAD_ATTEMPTS) throw error;
-
-      onRetry?.(attempt + 1, "server");
-      await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
-    }
-  }
-
-  throw new Error("Could not get an upload signature");
+  // Start immediately, then retry once after a few seconds in case the first
+  // attempt raced the page's network setup.
+  ping();
+  window.setTimeout(ping, 8000);
 }
 
 export async function uploadImage(file, { onRetry } = {}) {
@@ -92,44 +68,25 @@ export async function uploadImage(file, { onRetry } = {}) {
     throw error;
   }
 
-  // Only the signature request goes through our backend. The image itself is
-  // sent straight to Cloudinary, so a sleeping server or proxy body limit can
-  // never block a photo upload.
-  const signature = await fetchUploadSignature({ onRetry });
-
   const formData = new FormData();
-  formData.append("file", file);
-  formData.append("api_key", signature.apiKey);
-  formData.append("timestamp", String(signature.timestamp));
-  formData.append("folder", signature.folder);
-  formData.append("signature", signature.signature);
+  formData.append("image", file);
 
   for (let attempt = 1; attempt <= UPLOAD_ATTEMPTS; attempt += 1) {
     try {
-      const { data } = await axios.post(
-        `https://api.cloudinary.com/v1_1/${signature.cloudName}/image/upload`,
-        formData,
-        { timeout: UPLOAD_TIMEOUT_MS },
-      );
-
-      return {
-        success: true,
-        url: data.secure_url,
-        public_id: data.public_id,
-        original: {
-          width: data.width,
-          height: data.height,
-          format: data.format,
-          size: data.bytes,
-        },
-      };
+      // This stays on our own origin and is forwarded to the API by the Next
+      // rewrite. The browser therefore never opens a cross-site upload
+      // connection that flaky DNS or filtering can reset.
+      const { data } = await axios.post(`${API_BASE_URL}/upload`, formData, {
+        timeout: UPLOAD_TIMEOUT_MS,
+      });
+      return data;
     } catch (error) {
-      if (!isRetryableRequest(error) || attempt === UPLOAD_ATTEMPTS) {
-        error.uploadStage = "cloudinary";
-        throw error;
-      }
+      // A sleeping backend produces a request with no response at all, and
+      // the proxy reports a sleeping instance as 502/503/504. Retry those,
+      // but never retry a real answer from the API such as a 413.
+      if (!isRetryableRequest(error) || attempt === UPLOAD_ATTEMPTS) throw error;
 
-      onRetry?.(attempt + 1, "upload");
+      onRetry?.(attempt + 1);
       await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
     }
   }
@@ -147,9 +104,6 @@ export function uploadErrorMessage(error) {
   }
 
   if (!error?.response) {
-    if (error?.uploadStage === "cloudinary") {
-      return "Couldn't send the image to secure storage. Check your connection and try again.";
-    }
     return "Couldn't reach the image server. It may be waking up — please try again in a few seconds.";
   }
 
