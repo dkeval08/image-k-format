@@ -1,246 +1,324 @@
-import React, { useEffect, useState } from "react";
-import { ArrowRight, Image, Users, Zap, Shield, Star } from "lucide-react";
+"use client";
 
-const HeroSection = ({ scrollToSection }) => {
-  const [isVisible, setIsVisible] = useState(false);
+import { motion } from "framer-motion";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Check,
+  GripVertical,
+  Sparkles,
+} from "lucide-react";
+import { Badge } from "./ui/badge";
+import { buttonVariants } from "./ui/button";
+import { cn } from "@/app/lib/utils";
 
-  useEffect(() => {
-    setIsVisible(true);
-  }, []);
+const FORMATS = ["JPG", "PNG", "WEBP", "AVIF", "GIF"];
 
-  // Sample stats data
-  const stats = [
-    {
-      icon: <Users className="w-6 h-6" />,
-      number: "50K+",
-      label: "Active Users",
-    },
-    {
-      icon: <Zap className="w-6 h-6" />,
-      number: "1M+",
-      label: "Images Processed",
-    },
-    { icon: <Shield className="w-6 h-6" />, number: "99.9%", label: "Uptime" },
-    { icon: <Star className="w-6 h-6" />, number: "4.9", label: "User Rating" },
-  ];
-
-  // CSS animations using styled components approach with Tailwind
-  const animations = `
-    @keyframes float {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-10px); }
-    }
-    
-    @keyframes rotate {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    
-    @keyframes pulse-glow {
-      0%, 100% { 
-        transform: scale(1);
-        opacity: 0.2;
-      }
-      50% { 
-        transform: scale(1.2);
-        opacity: 0.3;
-      }
-    }
-    
-    @keyframes slide-in-left {
-      from {
-        opacity: 0;
-        transform: translateX(-50px);
-      }
-      to {
-        opacity: 1;
-        transform: translateX(0);
-      }
-    }
-    
-    @keyframes slide-in-right {
-      from {
-        opacity: 0;
-        transform: translateX(50px);
-      }
-      to {
-        opacity: 1;
-        transform: translateX(0);
-      }
-    }
-    
-    @keyframes slide-in-up {
-      from {
-        opacity: 0;
-        transform: translateY(30px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    
-    @keyframes gradient-shift {
-      0%, 100% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-    }
-    
-    @keyframes arrow-bounce {
-      0%, 100% { transform: translateX(0); }
-      50% { transform: translateX(5px); }
-    }
-    
-    .float-animation {
-      animation: float 6s ease-in-out infinite;
-    }
-    
-    .rotate-slow {
-      animation: rotate 20s linear infinite;
-    }
-    
-    .pulse-glow-1 {
-      animation: pulse-glow 4s ease-in-out infinite;
-    }
-    
-    .pulse-glow-2 {
-      animation: pulse-glow 3s ease-in-out infinite 1s;
-    }
-    
-    .pulse-glow-3 {
-      animation: pulse-glow 2.5s ease-in-out infinite 2s;
-    }
-    
-    .slide-in-left {
-      animation: slide-in-left 0.8s ease-out forwards;
-    }
-    
-    .slide-in-right {
-      animation: slide-in-right 1s ease-out 0.4s forwards;
-    }
-    
-    .slide-in-up {
-      animation: slide-in-up 1s ease-out forwards;
-    }
-    
-    .gradient-animate {
-      background-size: 200% 200%;
-      animation: gradient-shift 3s ease-in-out infinite;
-    }
-    
-    .arrow-bounce {
-      animation: arrow-bounce 2s ease-in-out infinite;
-    }
-    
-    .stagger-1 { animation-delay: 0.2s; }
-    .stagger-2 { animation-delay: 0.4s; }
-    .stagger-3 { animation-delay: 0.6s; }
-    .stagger-4 { animation-delay: 0.8s; }
-  `;
-
-  const EnhancedAnimation = () => (
-    <div className="relative w-full h-96 flex items-center justify-center">
-      {/* Animated background circles */}
-      <div className="absolute inset-0">
-        <div className="absolute top-1/4 left-1/4 w-32 h-32 bg-blue-400/20 rounded-full blur-xl pulse-glow-1" />
-        <div className="absolute top-1/3 right-1/4 w-24 h-24 bg-indigo-400/30 rounded-full blur-lg pulse-glow-2" />
-        <div className="absolute bottom-1/4 left-1/3 w-20 h-20 bg-purple-400/25 rounded-full blur-md pulse-glow-3" />
-      </div>
-
-      {/* Main animated icon */}
-      <div className="relative z-10 float-animation">
-        <div className="w-48 h-48 bg-gradient-to-br from-blue-400 to-indigo-500  rounded-3xl flex items-center justify-center shadow-2xl hover:scale-105 transition-transform duration-300 group">
-          <div className="rotate-slow">
-            <Image className="w-24 h-24 text-white" />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  return (
-    <>
-      <style>{animations}</style>
-      <section id="hero" className="pt-32 pb-20 px-6">
-        <div className="max-w-7xl mx-auto relative z-10">
-          {/* Main Hero Content */}
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-12 mb-16">
-            {/* Left Side - Text Content */}
-            <div
-              className={`flex-1 text-center lg:text-left ${
-                isVisible ? "slide-in-left" : "opacity-0"
-              }`}
-            >
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-6 leading-tight">
-                Transform Your
-                <span className="block bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent gradient-animate mt-2">
-                  Images
-                </span>
-              </h1>
-
-              <p className="text-xl text-blue-100 mb-8 max-w-2xl leading-relaxed mx-auto lg:mx-0">
-                Professional image processing powered by AI. Optimize, enhance,
-                and transform your images with cutting-edge technology in
-                seconds.
-              </p>
-
-              <button
-                onClick={() => scrollToSection("editor")}
-                className="group bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-10 py-4 rounded-xl text-lg font-semibold shadow-lg hover:shadow-xl hover:scale-105 hover:-translate-y-1 transition-all duration-300 inline-flex items-center gap-3"
-              >
-                Start Creating
-                <div className="arrow-bounce">
-                  <ArrowRight className="w-5 h-5" />
-                </div>
-              </button>
-            </div>
-
-            {/* Right Side - Enhanced Animation */}
-            <div
-              className={`flex-1 flex justify-center z-100 lg:justify-end ${
-                isVisible ? "slide-in-right" : "opacity-0"
-              }`}
-            >
-              <div className="relative">
-                <EnhancedAnimation />
-                {/* Animated glow effect */}
-              </div>
-            </div>
-          </div>
-
-          {/* Stats Section */}
-          <div
-            className={`relative max-w-4xl mx-auto ${
-              isVisible ? "slide-in-up" : "opacity-0"
-            }`}
-          >
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-indigo-500/20 rounded-3xl blur-3xl pulse-glow-2" />
-            <div className="relative bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/20">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-                {stats.map((stat, index) => (
-                  <div
-                    key={index}
-                    className={`text-center group cursor-pointer hover:scale-105 hover:-translate-y-2 transition-all duration-300 slide-in-up stagger-${
-                      index + 1
-                    }`}
-                  >
-                    <div className="text-blue-300 mb-2 flex justify-center group-hover:scale-125 group-hover:rotate-12 transition-all duration-200">
-                      {stat.icon}
-                    </div>
-                    <div className="text-2xl md:text-3xl font-bold text-white mb-1 group-hover:scale-110 transition-transform duration-200">
-                      {stat.number}
-                    </div>
-                    <div className="text-blue-200 text-sm group-hover:text-blue-100 transition-colors duration-200">
-                      {stat.label}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </>
-  );
+const fade = {
+  hidden: { opacity: 0, y: 24 },
+  show: (delay = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.75, delay, ease: [0.22, 1, 0.36, 1] },
+  }),
 };
 
-export default HeroSection;
+export default function HeroSection({ scrollToSection }) {
+  return (
+    <section id="hero" className="relative px-5 pb-16 pt-28 sm:px-8 sm:pt-32 lg:pb-24 lg:pt-40">
+      <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10">
+        <div className="relative z-10">
+          <motion.div
+            initial="hidden"
+            animate="show"
+            variants={fade}
+            custom={0}
+          >
+            <Badge className="gap-2 border-white/12 bg-white/[0.04] py-1.5 pl-2 pr-3 text-white/70">
+              <span className="grid size-4 place-items-center rounded-full bg-lime text-[#0a0b06]">
+                <Sparkles className="size-2.5" strokeWidth={2.5} />
+              </span>
+              Image studio · no sign-up
+            </Badge>
+          </motion.div>
+
+          <motion.h1
+            initial="hidden"
+            animate="show"
+            variants={fade}
+            custom={0.08}
+            className="mt-6 max-w-[15ch] text-[clamp(2.9rem,7.6vw,5.2rem)] font-semibold leading-[0.94] tracking-[-0.055em] text-ink"
+          >
+            Every image,
+            <span className="mt-1 block text-white/35">
+              the right{" "}
+              <span className="font-display font-normal italic tracking-[-0.02em] text-lime">
+                format.
+              </span>
+            </span>
+          </motion.h1>
+
+          <motion.p
+            initial="hidden"
+            animate="show"
+            variants={fade}
+            custom={0.16}
+            className="mt-6 max-w-[47ch] text-[15px] leading-relaxed text-muted sm:text-base"
+          >
+            Drop a photo and leave with a lighter, cleaner file. Convert,
+            resize, optimise and strip backgrounds in one calm studio — no
+            account, no watermark, no clutter.
+          </motion.p>
+
+          <motion.div
+            initial="hidden"
+            animate="show"
+            variants={fade}
+            custom={0.24}
+            className="mt-9 flex flex-wrap items-center gap-3"
+          >
+            <button
+              type="button"
+              onClick={() => scrollToSection("editor")}
+              className={cn(buttonVariants({ size: "lg" }), "group")}
+            >
+              Open the studio
+              <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection("features")}
+              className={cn(buttonVariants({ variant: "outline", size: "lg" }), "group")}
+            >
+              Explore the tools
+              <ArrowDown className="size-4 text-muted transition-transform duration-300 group-hover:translate-y-0.5" />
+            </button>
+          </motion.div>
+
+          <motion.div
+            initial="hidden"
+            animate="show"
+            variants={fade}
+            custom={0.32}
+            className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11.5px] text-white/40"
+          >
+            {["No account needed", "Files auto-expire", "Free to use"].map(
+              (item) => (
+                <span key={item} className="flex items-center gap-1.5">
+                  <Check className="size-3 text-lime/80" strokeWidth={2.5} />
+                  {item}
+                </span>
+              ),
+            )}
+          </motion.div>
+
+          <motion.div
+            initial="hidden"
+            animate="show"
+            variants={fade}
+            custom={0.4}
+            className="mt-10 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-6"
+          >
+            <span className="mr-1 text-[10px] font-medium uppercase tracking-[0.28em] text-white/30">
+              Works with
+            </span>
+            {FORMATS.map((format) => (
+              <span
+                key={format}
+                className="rounded-md border border-white/[0.07] bg-white/[0.025] px-2 py-1 font-mono text-[9.5px] tracking-[0.08em] text-white/45"
+              >
+                {format}
+              </span>
+            ))}
+          </motion.div>
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 30, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.9, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mx-auto w-full max-w-[540px] lg:mx-0 lg:ml-auto"
+        >
+          <div
+            aria-hidden="true"
+            className="absolute -inset-8 -z-10 rounded-full bg-[radial-gradient(circle,rgba(215,255,95,0.14),transparent_66%)] blur-2xl"
+          />
+
+          <motion.div
+            animate={{ y: [0, -7, 0] }}
+            transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
+            className="relative overflow-hidden rounded-[28px] border border-white/[0.09] bg-[#0d0f11]/90 shadow-[0_50px_120px_-45px_rgba(0,0,0,0.95)] backdrop-blur-2xl"
+          >
+            <div className="absolute inset-x-8 top-0 h-px studio-edge" />
+
+            <div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-3">
+              <span className="flex gap-1.5">
+                <span className="size-2 rounded-full bg-white/15" />
+                <span className="size-2 rounded-full bg-white/10" />
+                <span className="size-2 rounded-full bg-white/[0.07]" />
+              </span>
+              <div className="ml-2 flex h-6 flex-1 items-center gap-1.5 rounded-md border border-white/[0.06] bg-black/25 px-2.5">
+                <span className="size-1 rounded-full bg-lime/70" />
+                <span className="font-mono text-[8.5px] tracking-[0.04em] text-white/30">
+                  studio.imagekformat.app
+                </span>
+              </div>
+              <span className="rounded-full border border-lime/20 bg-lime/10 px-2 py-0.5 text-[7.5px] font-semibold uppercase tracking-[0.16em] text-lime/90">
+                Live
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between px-4 py-3">
+              <div className="flex items-center gap-2.5">
+                <span className="grid size-7 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.04] font-mono text-[8px] text-lime">
+                  IMG
+                </span>
+                <div>
+                  <p className="text-[10.5px] font-medium text-white/80">
+                    dunes-at-dawn.jpg
+                  </p>
+                  <p className="font-mono text-[8px] text-white/30">
+                    4032 × 3024 · 4.8 MB
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-full border border-white/[0.08] px-2 py-0.5 text-[7.5px] font-medium uppercase tracking-[0.14em] text-white/35">
+                Original
+              </span>
+            </div>
+
+            <div className="relative mx-3 overflow-hidden rounded-[18px] border border-white/[0.07]">
+              <div className="relative aspect-[16/11] overflow-hidden bg-[#1b1220]">
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,#17111f_0%,#3b2334_34%,#8c4c4b_56%,#d89267_72%,#f3c48c_82%,#2a1a16_100%)]" />
+                <div className="absolute left-[18%] top-[22%] size-16 rounded-full bg-[#ffddb0] shadow-[0_0_55px_18px_rgba(255,166,110,0.4)]" />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-[56%] bg-[#2a1822]"
+                  style={{
+                    clipPath:
+                      "polygon(0 46%, 16% 32%, 34% 44%, 52% 24%, 72% 40%, 88% 26%, 100% 40%, 100% 100%, 0 100%)",
+                  }}
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-[42%] bg-[#140d13]"
+                  style={{
+                    clipPath:
+                      "polygon(0 55%, 20% 38%, 39% 54%, 58% 34%, 80% 50%, 100% 32%, 100% 100%, 0 100%)",
+                  }}
+                />
+                <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_20%_0%,transparent_40%,rgba(8,9,10,0.55)_100%)]" />
+
+                <div className="absolute inset-y-0 left-1/2 w-px bg-white/60 shadow-[0_0_16px_rgba(255,255,255,0.4)]">
+                  <span className="absolute left-1/2 top-1/2 grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/40 bg-black/40 text-white/85 backdrop-blur">
+                    <GripVertical className="size-3.5" />
+                  </span>
+                </div>
+
+                <span className="absolute left-2.5 top-2.5 rounded-full bg-black/35 px-2 py-0.5 text-[7.5px] uppercase tracking-[0.16em] text-white/60 backdrop-blur">
+                  Original
+                </span>
+                <span className="absolute right-2.5 top-2.5 rounded-full border border-lime/25 bg-lime/15 px-2 py-0.5 text-[7.5px] uppercase tracking-[0.16em] text-lime backdrop-blur">
+                  WebP
+                </span>
+
+                <div className="scan-line absolute inset-x-0 top-0 h-12 bg-[linear-gradient(180deg,transparent,rgba(215,255,95,0.12),transparent)]" />
+              </div>
+
+              <div className="flex items-center justify-between gap-3 border-t border-white/[0.06] bg-black/25 px-3 py-2.5">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[8.5px] text-white/35">
+                    4.8 MB
+                  </span>
+                  <ArrowUpRight className="size-2.5 rotate-45 text-lime/70" />
+                  <span className="font-mono text-[10px] font-semibold text-lime">
+                    412 KB
+                  </span>
+                </div>
+                <div className="h-1 w-24 overflow-hidden rounded-full bg-white/[0.08]">
+                  <motion.div
+                    initial={{ width: "0%" }}
+                    animate={{ width: "86%" }}
+                    transition={{ duration: 1.6, delay: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                    className="h-full rounded-full bg-gradient-to-r from-lime/60 to-lime"
+                  />
+                </div>
+                <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[7.5px] font-semibold text-white/55">
+                  −91%
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between px-4 py-3.5">
+              <div className="flex items-center gap-1.5">
+                {["WebP", "AVIF", "PNG"].map((format, index) => (
+                  <span
+                    key={format}
+                    className={cn(
+                      "rounded-md px-2 py-1 font-mono text-[8px] tracking-[0.04em]",
+                      index === 0
+                        ? "bg-lime text-[#0a0b06]"
+                        : "border border-white/[0.07] text-white/30",
+                    )}
+                  >
+                    {format}
+                  </span>
+                ))}
+              </div>
+              <span className="flex items-center gap-1 text-[8.5px] text-white/30">
+                <span className="size-1 rounded-full bg-lime" />
+                Ready to download
+              </span>
+            </div>
+          </motion.div>
+
+          <motion.div
+            animate={{ y: [0, 8, 0] }}
+            transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
+            className="absolute -right-3 -top-5 hidden items-center gap-2 rounded-2xl border border-white/10 bg-[#0d0f11]/90 px-3 py-2 shadow-2xl backdrop-blur-xl sm:flex"
+          >
+            <span className="grid size-7 place-items-center rounded-lg bg-lime/10 text-lime">
+              <Sparkles className="size-3.5" />
+            </span>
+            <div>
+              <p className="text-[9px] font-semibold text-white/85">
+                Auto optimised
+              </p>
+              <p className="font-mono text-[7.5px] text-white/35">
+                91% smaller · no visible loss
+              </p>
+            </div>
+          </motion.div>
+
+          <motion.div
+            animate={{ y: [0, -6, 0] }}
+            transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1.2 }}
+            className="absolute -bottom-12 -left-5 hidden rounded-2xl border border-white/10 bg-[#0d0f11]/90 px-3 py-2.5 shadow-2xl backdrop-blur-xl sm:block"
+          >
+            <div className="flex items-center gap-2">
+              <span className="flex -space-x-1.5">
+                {["#d7ff5f", "#8ce8ff", "#ff7a45"].map((color) => (
+                  <span
+                    key={color}
+                    className="size-5 rounded-full border-2 border-[#0d0f11]"
+                    style={{
+                      background: `linear-gradient(135deg, ${color}, rgba(255,255,255,0.12))`,
+                    }}
+                  />
+                ))}
+              </span>
+              <div>
+                <p className="text-[9px] font-semibold text-white/80">
+                  12,480 files today
+                </p>
+                <p className="font-mono text-[7.5px] text-white/30">
+                  processed in the studio
+                </p>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}

@@ -1,36 +1,268 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --canvas: #08090a;
+  --surface: #0e1012;
+  --surface-2: #15181a;
+  --ink: #f4f5ee;
+  --muted: #9a9f97;
+  --line: rgba(255, 255, 255, 0.09);
+  --lime: #d7ff5f;
+  --lime-strong: #c3ef3d;
+  --cyan: #8ce8ff;
 }
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
-  color: var(--foreground);
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-lime: var(--lime);
+  --color-lime-strong: var(--lime-strong);
+  --color-cyan: var(--cyan);
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-instrument), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
-button {
-  cursor: pointer;
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    min-height: 100svh;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgba(215, 255, 95, 0.28);
+    color: #fff;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  img {
+    user-select: none;
+  }
 }
 
-/* Scrollbar styling */
+/* Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px; /* thinner scrollbar */
-  height: 6px; /* for horizontal scroll */
+  width: 7px;
+  height: 7px;
 }
-
 ::-webkit-scrollbar-thumb {
-  background-color: #1a3cb7; /* Tailwind purple-600 */
-  border-radius: 9999px; /* fully rounded */
+  background: rgba(215, 255, 95, 0.28);
+  border-radius: 999px;
 }
-
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(215, 255, 95, 0.45);
+}
 ::-webkit-scrollbar-track {
-  background: transparent; /* or use a light gray */
+  background: transparent;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(215, 255, 95, 0.28) transparent;
 }
 
-/* Firefox */
-* {
-  scrollbar-width: thin; /* thin scrollbar */
-  scrollbar-color: #1a3cb7 transparent; /* thumb | track */
+/* ------------------------------------------------------------------ */
+/* Backdrop                                                            */
+/* ------------------------------------------------------------------ */
+.grid-lines {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+.noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+.aurora-blob {
+  animation: aurora-drift 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.aurora-blob-b {
+  animation-duration: 24s;
+  animation-delay: -7s;
+}
+.aurora-blob-c {
+  animation-duration: 21s;
+  animation-delay: -13s;
+}
+
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(5%, 4%, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-4%, -3%, 0) scale(0.96);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion                                                              */
+/* ------------------------------------------------------------------ */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee 34s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes soft-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.soft-float {
+  animation: soft-float 7s ease-in-out infinite;
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin-slow {
+  animation: spin-slow 12s linear infinite;
+}
+
+@keyframes scan {
+  0% {
+    transform: translateY(-120%);
+  }
+  100% {
+    transform: translateY(420%);
+  }
+}
+.scan-line {
+  animation: scan 4.5s ease-in-out infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.86);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+.pulse-ring {
+  animation: pulse-ring 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes progress-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(20%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+.progress-sweep {
+  animation: progress-sweep 1.6s ease-in-out infinite;
+}
+
+/* Checkerboard used behind transparent images */
+.checkerboard {
+  background-color: #111316;
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.045) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.045) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.045) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.045) 75%);
+  background-size: 18px 18px;
+  background-position:
+    0 0,
+    0 9px,
+    9px -9px,
+    -9px 0;
+}
+
+/* A faint animated top edge for the main studio window */
+.studio-edge {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(215, 255, 95, 0.55),
+    rgba(140, 232, 255, 0.35),
+    transparent
+  );
+  background-size: 220% 100%;
+  animation: edge-sweep 9s ease-in-out infinite;
+}
+
+@keyframes edge-sweep {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .aurora-blob,
+  .marquee-track,
+  .soft-float,
+  .spin-slow,
+  .scan-line,
+  .pulse-ring,
+  .progress-sweep,
+  .studio-edge {
+    animation: none !important;
+  }
 }

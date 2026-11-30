@@ -1,51 +1,78 @@
-import React, { useState, useCallback } from "react";
+"use client";
+
+import React, { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import axios from "axios";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
-  Upload,
-  Download,
-  Loader2,
-  ImageIcon,
-  Settings,
-  Zap,
-  Palette,
-  Crop,
-  Image,
-  ArrowRight,
   ArrowLeft,
+  ArrowUpRight,
+  Check,
+  CheckCircle2,
+  Download,
+  Image as ImageIcon,
+  ImagePlay,
+  Loader2,
   Play,
-  Wand2,
-  CheckCircle,
   RefreshCw,
+  Settings2,
+  ShieldCheck,
+  Sparkles,
+  UploadCloud,
+  Wand2,
+  Zap,
 } from "lucide-react";
+import { Badge } from "./ui/badge";
+import { Button } from "./ui/button";
+import { Card } from "./ui/card";
+import { Input } from "./ui/input";
+import { Switch } from "./ui/switch";
+import { cn } from "@/app/lib/utils";
+
+const STEPS = [
+  { id: 1, label: "Upload" },
+  { id: 2, label: "Operation" },
+  { id: 3, label: "Finish" },
+];
+
+const FORMAT_OPTIONS = [
+  { value: "", label: "Keep" },
+  { value: "jpg", label: "JPG" },
+  { value: "png", label: "PNG" },
+  { value: "webp", label: "WebP" },
+  { value: "avif", label: "AVIF" },
+];
+
+const QUALITY_OPTIONS = ["auto", "100", "90", "80", "70"];
+
+const emptyTransformations = {
+  format: "",
+  quality: "auto",
+  width: "",
+  height: "",
+  crop: "fill",
+  enhance: false,
+  brightness: 0,
+  contrast: 0,
+  saturation: 0,
+  blur: 0,
+  sharpen: 0,
+};
 
 const EditorSection = () => {
-  // State management
+  // Step + image state
   const [currentStep, setCurrentStep] = useState(1);
   const [uploadedImage, setUploadedImage] = useState(null);
   const [transformedImage, setTransformedImage] = useState(null);
   const [loading, setLoading] = useState(false);
   const [selectedOperation, setSelectedOperation] = useState(null);
-  const [transformations, setTransformations] = useState({
-    format: "",
-    quality: "auto",
-    width: "",
-    height: "",
-    crop: "fill",
-    enhance: false,
-    brightness: 0,
-    contrast: 0,
-    saturation: 0,
-    blur: 0,
-    sharpen: 0,
-  });
+  const [transformations, setTransformations] = useState(emptyTransformations);
 
   const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL
     ? `${process.env.NEXT_PUBLIC_API_URL}/media`
     : "http://localhost:8000/api/media";
 
-  // Step 1: File Upload
+  // Step 1 — upload
   const onDrop = useCallback(async (acceptedFiles) => {
     const file = acceptedFiles[0];
     if (!file) return;
@@ -79,37 +106,7 @@ const EditorSection = () => {
     multiple: false,
   });
 
-  // Step 2: Operation Selection
-  const operations = [
-    {
-      id: "optimize",
-      title: "Auto Optimize",
-      description: "Automatically optimize image for web performance",
-      icon: <Zap className="w-8 h-8" />,
-      color: "from-green-500 to-emerald-600",
-      action: handleOptimize,
-    },
-    {
-      id: "remove-bg",
-      title: "Remove Background",
-      description: "Remove background using AI technology",
-      icon: <Wand2 className="w-8 h-8" />,
-      color: "from-purple-500 to-indigo-600",
-      action: handleRemoveBackground,
-    },
-    {
-      id: "transform",
-      title: "Custom Transform",
-      description: "Advanced editing with custom parameters",
-      icon: <Settings className="w-8 h-8" />,
-      color: "from-blue-500 to-indigo-600",
-      action: () => {
-        setSelectedOperation("transform");
-        setCurrentStep(3);
-      },
-    },
-  ];
-
+  // Step 2 — one-click operations
   async function handleOptimize() {
     if (!uploadedImage) return;
 
@@ -152,7 +149,7 @@ const EditorSection = () => {
     }
   }
 
-  // Step 3: Custom Transform
+  // Step 3 — custom transform
   const handleTransform = async () => {
     if (!uploadedImage) return;
 
@@ -172,7 +169,7 @@ const EditorSection = () => {
     }
   };
 
-  // Download functionality
+  // Download
   const downloadImage = async (url, filename) => {
     try {
       const response = await fetch(url);
@@ -190,627 +187,677 @@ const EditorSection = () => {
     }
   };
 
-  // Reset to start
+  // Reset
   const resetEditor = () => {
     setCurrentStep(1);
     setUploadedImage(null);
     setTransformedImage(null);
     setSelectedOperation(null);
-    setTransformations({
-      format: "",
-      quality: "auto",
-      width: "",
-      height: "",
-      crop: "fill",
-      enhance: false,
-      brightness: 0,
-      contrast: 0,
-      saturation: 0,
-      blur: 0,
-      sharpen: 0,
-    });
+    setTransformations(emptyTransformations);
   };
 
-  // Step indicator
-  const StepIndicator = () => (
-    <div className="flex items-center justify-center mb-12">
-      <div className="flex items-center space-x-4">
-        {[1, 2, 3].map((step) => (
-          <React.Fragment key={step}>
-            <div
-              className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-all duration-300 ${
-                currentStep >= step
-                  ? "bg-blue-500 text-white"
-                  : "bg-white/20 text-blue-300"
-              }`}
-            >
-              {currentStep > step ? <CheckCircle className="w-5 h-5" /> : step}
-            </div>
-            {step < 3 && (
-              <div
-                className={`w-12 h-1 rounded transition-all duration-300 ${
-                  currentStep > step ? "bg-blue-500" : "bg-white/20"
-                }`}
-              />
-            )}
-          </React.Fragment>
-        ))}
-      </div>
-    </div>
-  );
+  const operations = [
+    {
+      id: "optimize",
+      title: "Auto optimise",
+      description:
+        "Find the smallest file that still looks right on screen. Best for photos and hero images.",
+      icon: Zap,
+      accent: "text-lime border-lime/20 bg-lime/[0.08]",
+      action: handleOptimize,
+    },
+    {
+      id: "remove-bg",
+      title: "Remove background",
+      description:
+        "Cut the subject out cleanly and keep transparency in PNG or WebP.",
+      icon: Wand2,
+      accent: "text-cyan border-cyan/20 bg-cyan/[0.08]",
+      action: handleRemoveBackground,
+    },
+    {
+      id: "transform",
+      title: "Custom transform",
+      description:
+        "Choose a format, quality and exact dimensions, then apply them in one pass.",
+      icon: Settings2,
+      accent: "text-[#ffb08a] border-[#ffb08a]/20 bg-[#ffb08a]/[0.08]",
+      action: () => {
+        setSelectedOperation("transform");
+        setCurrentStep(3);
+      },
+    },
+  ];
 
-  // Loading overlay
-  const LoadingOverlay = () => (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black/50  z-50 flex items-center justify-center"
-    ></motion.div>
-  );
+  const transformedUrl =
+    transformedImage?.transformed_url ||
+    transformedImage?.optimized_url ||
+    transformedImage?.bg_removed_url;
+
+  const simpleResultUrl =
+    transformedImage?.optimized_url || transformedImage?.bg_removed_url;
+
+  const resultLabel =
+    selectedOperation === "optimize"
+      ? "Optimised"
+      : selectedOperation === "remove-bg"
+        ? "Background removed"
+        : "Transformed";
 
   return (
-    <section id="editor" className="py-20 px-6 relative z-10">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-5xl font-bold text-white mb-6">
-            Image Editor Studio
-          </h2>
-          <p className="text-xl text-blue-100 max-w-3xl mx-auto">
-            Transform your images with our powerful editing tools
+    <section
+      id="editor"
+      className="relative scroll-mt-20 px-5 py-24 sm:px-8 sm:py-28"
+    >
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-10 flex flex-col gap-6 sm:mb-12 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <Badge className="gap-2">
+              <span className="size-1 rounded-full bg-lime" />
+              The studio
+            </Badge>
+            <h2 className="mt-5 max-w-[18ch] text-[clamp(2rem,4.4vw,3.25rem)] font-semibold leading-[0.98] tracking-[-0.045em] text-ink">
+              Upload once.
+              <span className="block text-white/35">
+                Leave with the{" "}
+                <span className="font-display font-normal italic text-lime">right file.</span>
+              </span>
+            </h2>
+          </div>
+          <p className="max-w-[37ch] text-[13.5px] leading-relaxed text-muted lg:pb-2">
+            Three steps, no account, no settings you did not ask for. Your
+            original is never overwritten — only the new file is yours to keep.
           </p>
-        </motion.div>
+        </div>
 
-        {/* Step Indicator */}
-        <StepIndicator />
+        <StepIndicator currentStep={currentStep} />
 
-        {/* Loading Overlay */}
-        {/* <AnimatePresence>{loading && <LoadingOverlay />}</AnimatePresence> */}
-
-        {/* Step Content */}
         <AnimatePresence mode="wait">
-          {/* Step 1: Upload */}
+          {/* ---------------------------------------------------------- */}
+          {/* Step 1 — upload                                            */}
+          {/* ---------------------------------------------------------- */}
           {currentStep === 1 && (
             <motion.div
               key="step1"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              transition={{ duration: 0.5 }}
-              className="max-w-4xl mx-auto"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="bg-white/10  rounded-3xl shadow-2xl p-0 md:p-12 md:border border-white/20">
-                <div
-                  {...getRootProps()}
-                  className={`border-2 border-dashed rounded-2xl p-8 lg:p-16 text-center cursor-pointer transition-all duration-300 ${
-                    isDragActive
-                      ? "border-blue-400 bg-blue-500/10 scale-105"
-                      : "border-white/30 hover:border-blue-400 hover:bg-white/5"
-                  }`}
-                >
-                  <input {...getInputProps()} />
-                  {!loading && (
-                    <motion.div
-                      animate={isDragActive ? { scale: 1.1 } : { scale: 1 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <ImageIcon className="w-20 h-20 mx-auto mb-6 text-blue-300" />
-                    </motion.div>
-                  )}
+              <div className="overflow-hidden rounded-[30px] border border-line bg-surface/75 shadow-[0_40px_110px_-60px_rgba(0,0,0,1)] backdrop-blur-xl">
+                <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    <span className="flex gap-1.5">
+                      <span className="size-2 rounded-full bg-white/15" />
+                      <span className="size-2 rounded-full bg-white/10" />
+                      <span className="size-2 rounded-full bg-white/[0.07]" />
+                    </span>
+                    <span className="ml-2 font-mono text-[9px] tracking-[0.04em] text-white/30">
+                      studio / upload
+                    </span>
+                  </div>
+                  <span className="font-mono text-[9px] text-white/20">
+                    01 / 03
+                  </span>
+                </div>
 
-                  {isDragActive ? (
-                    <p className="text-2xl text-blue-200">
-                      Drop your image here!
+                <div className="grid lg:grid-cols-5">
+                  <div className="border-b border-white/[0.06] p-6 sm:p-8 lg:col-span-2 lg:border-b-0 lg:border-r">
+                    <p className="font-mono text-[9.5px] uppercase tracking-[0.24em] text-lime/70">
+                      Step one
                     </p>
-                  ) : loading ? (
-                    <div className="bg-transparent rounded-3xl p-8 text-center">
-                      <div className="relative w-24 h-24 mx-auto mb-6">
-                        <motion.div
-                          className="absolute inset-0 border-4 border-transparent border-t-blue-400 border-r-purple-400 rounded-full"
-                          animate={{ rotate: 360 }}
-                          transition={{
-                            duration: 2,
-                            repeat: Infinity,
-                            ease: "linear",
-                          }}
-                        />
+                    <h3 className="mt-4 text-[clamp(1.5rem,3vw,2rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-ink">
+                      Start with the
+                      <span className="font-display font-normal italic text-lime">
+                        {" "}
+                        file you have.
+                      </span>
+                    </h3>
+                    <p className="mt-4 text-[12.5px] leading-relaxed text-muted">
+                      The studio reads the image, keeps its proportions and
+                      gives it a private ID for the next step. Nothing is
+                      published.
+                    </p>
 
-                        {/* Middle pulsing ring */}
-                        <motion.div
-                          className="absolute inset-2 border-2 border-transparent border-t-purple-300 border-l-pink-300 rounded-full"
-                          animate={{ rotate: -360 }}
-                          transition={{
-                            duration: 1.5,
-                            repeat: Infinity,
-                            ease: "linear",
-                          }}
-                        />
+                    <ul className="mt-7 space-y-3">
+                      {[
+                        "JPG, PNG, WebP, AVIF or GIF",
+                        "Up to 10 MB per image",
+                        "Original left untouched",
+                      ].map((item) => (
+                        <li
+                          key={item}
+                          className="flex items-center gap-2.5 text-[11.5px] text-white/55"
+                        >
+                          <span className="grid size-4 shrink-0 place-items-center rounded-full border border-lime/25 bg-lime/[0.08]">
+                            <Check className="size-2.5 text-lime" strokeWidth={3} />
+                          </span>
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
 
-                        {/* Inner animated dots */}
-                        <div className="absolute inset-4 flex items-center justify-center">
-                          <div className="relative w-8 h-8">
-                            {[0, 1, 2].map((i) => (
-                              <motion.div
-                                key={i}
-                                className="absolute w-2 h-2 bg-blue-300 rounded-full"
-                                style={{
-                                  top: "50%",
-                                  left: "50%",
-                                  transformOrigin: "4px 0px",
-                                }}
-                                animate={{
-                                  rotate: [0, 120, 240, 360],
-                                  scale: [0.8, 1.2, 0.8],
-                                }}
-                                transition={{
-                                  duration: 1.2,
-                                  repeat: Infinity,
-                                  delay: i * 0.4,
-                                  ease: "easeInOut",
-                                }}
-                              />
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Central glowing core */}
-                        <motion.div
-                          className="absolute inset-6 bg-gradient-to-br from-blue-400 to-purple-400 rounded-full"
-                          animate={{
-                            scale: [0.8, 1.2, 0.8],
-                            opacity: [0.6, 1, 0.6],
-                          }}
-                          transition={{
-                            duration: 2,
-                            repeat: Infinity,
-                            ease: "easeInOut",
-                          }}
-                        />
-                      </div>
-                      <p className="text-xl text-white font-semibold">
-                        {selectedOperation === "optimize" &&
-                          "Optimizing your image..."}
-                        {selectedOperation === "remove-bg" &&
-                          "Removing background..."}
-                        {selectedOperation === "transform" &&
-                          "Applying transformations..."}
-                        {!selectedOperation && "Processing..."}
-                      </p>
-                    </div>
-                  ) : (
-                    <div>
-                      <p className="text-lg md:text-2xl text-white mb-4">
-                        Drag & drop an image here, or click to select
-                      </p>
-                      <p className="text-xs md:text-lg text-blue-200">
-                        Supports: JPEG, PNG, WebP, GIF • Max size: 10MB
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-          )}
-
-          {/* Step 2: Operation Selection */}
-          {currentStep === 2 && uploadedImage && (
-            <motion.div
-              key="step2"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              transition={{ duration: 0.5 }}
-              className="max-w-6xl mx-auto"
-            >
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {/* Image Preview */}
-                <div className="bg-white/10  rounded-3xl shadow-2xl p-8 border border-white/20">
-                  <h3 className="text-2xl font-bold text-white mb-6 flex items-center">
-                    <ImageIcon className="w-6 h-6 mr-3 text-blue-300" />
-                    Uploaded Image
-                  </h3>
-                  <div className="relative group">
-                    <img
-                      src={uploadedImage.url}
-                      alt="Uploaded"
-                      className="w-full rounded-2xl shadow-xl transition-transform duration-300 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  </div>
-                  <div className="mt-6 grid grid-cols-3 gap-4 text-center">
-                    <div className="bg-white/5 rounded-xl p-3">
-                      <p className="text-blue-100 text-sm">Size</p>
-                      <p className="text-white font-semibold">
-                        {(uploadedImage.original?.size / 1024).toFixed(2)} KB
-                      </p>
-                    </div>
-                    <div className="bg-white/5 rounded-xl p-3">
-                      <p className="text-blue-100 text-sm">Dimensions</p>
-                      <p className="text-white font-semibold">
-                        {uploadedImage.original?.width} ×{" "}
-                        {uploadedImage.original?.height}
-                      </p>
-                    </div>
-                    <div className="bg-white/5 rounded-xl p-3">
-                      <p className="text-blue-100 text-sm">Format</p>
-                      <p className="text-white font-semibold">
-                        {uploadedImage.original?.format?.toUpperCase()}
-                      </p>
+                    <div className="mt-8 flex items-center gap-2 border-t border-white/[0.06] pt-5 text-[10px] text-white/25">
+                      <ShieldCheck className="size-3.5 text-lime/60" />
+                      Transferred over HTTPS · files expire automatically
                     </div>
                   </div>
-                </div>
 
-                {/* Operations */}
-                <div className="bg-white/10  rounded-3xl shadow-2xl p-8 border border-white/20">
-                  <h3 className="text-2xl font-bold text-white mb-6">
-                    Choose an Operation
-                  </h3>
-                  <div className="space-y-4">
-                    {operations.map((operation) => (
-                      <motion.button
-                        key={operation.id}
-                        onClick={operation.action}
-                        className={`w-full p-6 rounded-2xl bg-gradient-to-r ${operation.color} text-white font-semibold text-left transition-all duration-300 hover:shadow-xl group`}
-                        whileHover={{ scale: 1.02, y: -2 }}
-                        whileTap={{ scale: 0.98 }}
+                  <div className="lg:col-span-3">
+                    <div className="p-3 sm:p-4">
+                      <div
+                        {...getRootProps()}
+                        className={cn(
+                          "group relative flex min-h-[340px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-[22px] border border-dashed px-6 py-12 text-center outline-none transition-[border-color,background-color,transform] duration-300 sm:min-h-[420px]",
+                          isDragActive
+                            ? "scale-[1.01] border-lime bg-lime/[0.06]"
+                            : "border-white/12 bg-black/20 hover:border-lime/40 hover:bg-white/[0.025]",
+                        )}
                       >
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center mb-2">
-                              {operation.icon}
-                              <span className="ml-3 text-xl">
-                                {operation.title}
-                              </span>
+                        <input {...getInputProps()} />
+                        <div className="grid-lines pointer-events-none absolute inset-0 opacity-30 [mask-image:radial-gradient(70%_60%_at_50%_50%,black,transparent)]" />
+
+                        {loading ? (
+                          <div className="relative z-10 flex flex-col items-center">
+                            <div className="relative grid size-20 place-items-center">
+                              <span className="absolute inset-0 animate-spin rounded-full border border-transparent border-t-lime border-r-lime/40" />
+                              <span className="absolute inset-2 animate-pulse rounded-full border border-lime/20" />
+                              <Loader2 className="size-7 animate-spin text-lime" />
                             </div>
-                            <p className="text-white/90 text-sm">
-                              {operation.description}
+                            <p className="mt-6 text-[13px] font-semibold text-ink">
+                              Reading your image…
+                            </p>
+                            <p className="mt-1.5 font-mono text-[9.5px] text-white/30">
+                              uploading and preparing the canvas
                             </p>
                           </div>
-                          <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform duration-300" />
-                        </div>
-                      </motion.button>
-                    ))}
-                  </div>
-
-                  <motion.button
-                    onClick={() => setCurrentStep(1)}
-                    className="w-full mt-6 bg-white/10 border border-white/20 text-white py-3 px-6 rounded-xl font-medium hover:bg-white/20 transition-all duration-300 flex items-center justify-center"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                  >
-                    <ArrowLeft className="w-5 h-5 mr-2" />
-                    Upload Different Image
-                  </motion.button>
-                </div>
-              </div>
-            </motion.div>
-          )}
-
-          {/* Step 3: Preview/Transform */}
-          {currentStep === 3 && (
-            <motion.div
-              key="step3"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              transition={{ duration: 0.5 }}
-              className="max-w-7xl mx-auto"
-            >
-              {selectedOperation === "transform" ? (
-                // Custom Transform Interface
-                <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">
-                  {/* Controls */}
-                  <div className="xl:col-span-1">
-                    <div className="bg-white/10  rounded-3xl shadow-2xl p-6 border border-white/20 sticky top-8">
-                      <h3 className="text-xl font-bold mb-6 text-white">
-                        Transform Settings
-                      </h3>
-
-                      <div className="space-y-4">
-                        <div>
-                          <label className="block text-blue-100 font-medium mb-2">
-                            Format
-                          </label>
-                          <select
-                            value={transformations.format}
-                            onChange={(e) =>
-                              setTransformations((prev) => ({
-                                ...prev,
-                                format: e.target.value,
-                              }))
-                            }
-                            className="w-full p-3 bg-white/10 border border-white/20 rounded-xl text-white focus:ring-2 focus:ring-blue-500 "
-                          >
-                            <option value="" className="bg-gray-800">
-                              Keep Original
-                            </option>
-                            <option value="jpg" className="bg-gray-800">
-                              JPG
-                            </option>
-                            <option value="png" className="bg-gray-800">
-                              PNG
-                            </option>
-                            <option value="webp" className="bg-gray-800">
-                              WebP
-                            </option>
-                            <option value="avif" className="bg-gray-800">
-                              AVIF
-                            </option>
-                          </select>
-                        </div>
-
-                        <div>
-                          <label className="block text-blue-100 font-medium mb-2">
-                            Quality
-                          </label>
-                          <select
-                            value={transformations.quality}
-                            onChange={(e) =>
-                              setTransformations((prev) => ({
-                                ...prev,
-                                quality: e.target.value,
-                              }))
-                            }
-                            className="w-full p-3 bg-white/10 border border-white/20 rounded-xl text-white focus:ring-2 focus:ring-blue-500 "
-                          >
-                            <option value="auto" className="bg-gray-800">
-                              Auto
-                            </option>
-                            <option value="100" className="bg-gray-800">
-                              100%
-                            </option>
-                            <option value="90" className="bg-gray-800">
-                              90%
-                            </option>
-                            <option value="80" className="bg-gray-800">
-                              80%
-                            </option>
-                            <option value="70" className="bg-gray-800">
-                              70%
-                            </option>
-                          </select>
-                        </div>
-
-                        <div>
-                          <label className="block text-blue-100 font-medium mb-2">
-                            Dimensions
-                          </label>
-                          <div className="grid grid-cols-1 gap-2">
-                            <input
-                              type="text"
-                              placeholder="Width"
-                              value={transformations.width}
-                              onChange={(e) => {
-                                const value = e.target.value.replace(/\D/g, ""); // remove non-digits
-                                setTransformations((prev) => ({
-                                  ...prev,
-                                  width: value,
-                                }));
-                              }}
-                              className="p-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-blue-300 focus:ring-2 focus:ring-blue-500 "
-                            />
-                            <input
-                              type="text"
-                              placeholder="Height"
-                              value={transformations.height}
-                              onChange={(e) => {
-                                const value = e.target.value.replace(/\D/g, ""); // remove non-digits
-                                setTransformations((prev) => ({
-                                  ...prev,
-                                  height: value,
-                                }));
-                              }}
-                              className="p-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-blue-300 focus:ring-2 focus:ring-blue-500 "
-                            />
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className="flex items-center cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={transformations.enhance}
-                              onChange={(e) =>
-                                setTransformations((prev) => ({
-                                  ...prev,
-                                  enhance: e.target.checked,
-                                }))
-                              }
-                              className="sr-only"
-                            />
-                            <div
-                              className={`relative w-5 h-5 rounded border-2 transition-all duration-200 ${
-                                transformations.enhance
-                                  ? "bg-blue-500 border-blue-500"
-                                  : "border-white/30"
-                              }`}
-                            >
-                              {transformations.enhance && (
-                                <Image className="w-3 h-3 text-white absolute inset-0.5" />
-                              )}
-                            </div>
-                            <span className="ml-3 text-white">
-                              Auto Enhance
-                            </span>
-                          </label>
-                        </div>
-                      </div>
-
-                      <motion.button
-                        onClick={handleTransform}
-                        disabled={loading}
-                        className="w-full mt-6 bg-gradient-to-r from-blue-500 to-indigo-600 text-white py-3 px-6 rounded-xl font-semibold transition-all duration-300 disabled:opacity-50"
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                      >
-                        <Play className="w-5 h-5 inline mr-2" />
-                        Apply Transform
-                      </motion.button>
-                    </div>
-                  </div>
-
-                  {/* Image Comparison */}
-                  <div className="xl:col-span-3">
-                    <div className="bg-white/10  rounded-3xl shadow-2xl p-6 border border-white/20">
-                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <div>
-                          <h4 className="font-semibold mb-6 text-white text-lg flex items-center">
-                            <ImageIcon className="w-5 h-5 mr-2 text-blue-300" />
-                            Original
-                          </h4>
-                          <img
-                            src={uploadedImage.url}
-                            alt="Original"
-                            className="w-full rounded-2xl shadow-xl"
-                          />
-                        </div>
-                        <div>
-                          <h4 className="font-semibold mb-4 text-white text-lg flex items-center justify-between">
-                            <span className="flex items-center">
-                              <Image className="w-5 h-5 mr-2 text-blue-300" />
-                              Transformed
-                            </span>
-                            {transformedImage && (
-                              <motion.button
-                                onClick={() =>
-                                  downloadImage(
-                                    transformedImage.transformed_url ||
-                                      transformedImage.optimized_url ||
-                                      transformedImage.bg_removed_url,
-                                    "transformed-image"
-                                  )
-                                }
-                                className="text-blue-400 hover:text-blue-300 bg-white/10 p-2 rounded-lg hover:bg-white/20 transition-all duration-200"
-                                whileHover={{ scale: 1.1 }}
-                                whileTap={{ scale: 0.9 }}
-                              >
-                                <Download className="w-5 h-5" />
-                              </motion.button>
-                            )}
-                          </h4>
-                          {transformedImage ? (
-                            <motion.img
-                              initial={{ opacity: 0, scale: 0.9 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              src={
-                                transformedImage.transformed_url ||
-                                transformedImage.optimized_url ||
-                                transformedImage.bg_removed_url
-                              }
-                              alt="Transformed"
-                              className="w-full rounded-2xl shadow-xl"
-                            />
-                          ) : (
-                            <div className="w-full aspect-square bg-white/5 border-2 border-dashed border-white/20 rounded-2xl flex items-center justify-center">
-                              <div className="text-center">
-                                <Settings className="w-12 h-12 text-blue-300 mx-auto mb-4 opacity-50" />
-                                <p className="text-blue-200">
-                                  Apply transformations to see preview
-                                </p>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                // Simple Preview for Optimize/Remove BG
-                <div className="max-w-6xl mx-auto">
-                  <div className="bg-white/10  rounded-3xl shadow-2xl p-8 border border-white/20">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                      <div>
-                        <h4 className="font-semibold mb-10 text-white text-xl flex items-center">
-                          <ImageIcon className="w-6 h-6 mr-3 text-blue-300" />
-                          Original
-                        </h4>
-                        <img
-                          src={uploadedImage.url}
-                          alt="Original"
-                          className="w-full rounded-2xl shadow-xl"
-                        />
-                      </div>
-                      <div>
-                        <h4 className="font-semibold mb-4 text-white text-xl flex items-center justify-between">
-                          <span className="flex items-center">
-                            <Image className="w-6 h-6 mr-3 text-blue-300" />
-                            {selectedOperation === "optimize"
-                              ? "Optimized"
-                              : "Background Removed"}
-                          </span>
-                          {transformedImage && (
-                            <motion.button
-                              onClick={() =>
-                                downloadImage(
-                                  transformedImage.optimized_url ||
-                                    transformedImage.bg_removed_url,
-                                  `${selectedOperation}-image`
-                                )
-                              }
-                              className="bg-gradient-to-r from-green-500 to-emerald-600 text-sm md:text-xl text-white px-3 py-2 md:px-6 md:py-3 rounded-xl font-medium hover:shadow-lg transition-all duration-300 flex items-center"
-                              whileHover={{ scale: 1.05 }}
-                              whileTap={{ scale: 0.95 }}
-                            >
-                              <Download className="w-5 h-5 mr-2" />
-                              Download
-                            </motion.button>
-                          )}
-                        </h4>
-                        {transformedImage ? (
-                          <motion.img
-                            initial={{ opacity: 0, scale: 0.9 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            src={
-                              transformedImage.optimized_url ||
-                              transformedImage.bg_removed_url
-                            }
-                            alt="Processed"
-                            className="w-full rounded-2xl shadow-xl"
-                          />
                         ) : (
-                          <div className="w-full aspect-square bg-white/5 border-2 border-dashed border-white/20 rounded-2xl flex items-center justify-center">
-                            <div className="text-center">
-                              <Loader2 className="w-12 h-12 text-blue-300 mx-auto mb-4 animate-spin" />
-                              <p className="text-blue-200">
-                                Processing your image...
-                              </p>
-                            </div>
+                          <div className="relative z-10 flex flex-col items-center">
+                            <motion.div
+                              animate={isDragActive ? { scale: 1.08, y: -3 } : { scale: 1 }}
+                              transition={{ duration: 0.25 }}
+                              className="relative grid size-16 place-items-center rounded-2xl border border-lime/20 bg-lime/[0.07] text-lime shadow-[0_18px_50px_-24px_rgba(215,255,95,0.6)]"
+                            >
+                              <UploadCloud className="size-7" strokeWidth={1.6} />
+                              <span className="pulse-ring absolute inset-0 rounded-2xl border border-lime/25" />
+                            </motion.div>
+
+                            <p className="mt-6 text-[clamp(1rem,2.4vw,1.25rem)] font-semibold tracking-[-0.02em] text-ink">
+                              {isDragActive
+                                ? "Let it go — we have it."
+                                : "Drag an image into the studio"}
+                            </p>
+                            <p className="mt-2 text-[11.5px] text-white/35">
+                              or click anywhere in this frame to choose a file
+                            </p>
+
+                            <span className="mt-6 inline-flex h-9 items-center gap-2 rounded-full bg-lime px-4 text-[11.5px] font-semibold text-[#0a0b06] shadow-[0_14px_38px_-16px_rgba(215,255,95,0.65)] transition-transform duration-300 group-hover:-translate-y-0.5">
+                              Choose a file
+                              <ArrowUpRight className="size-3.5" />
+                            </span>
+
+                            <p className="mt-5 font-mono text-[8.5px] uppercase tracking-[0.14em] text-white/20">
+                              JPG · PNG · WEBP · GIF — max 10 MB
+                            </p>
                           </div>
                         )}
                       </div>
                     </div>
                   </div>
                 </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* ---------------------------------------------------------- */}
+          {/* Step 2 — operation                                         */}
+          {/* ---------------------------------------------------------- */}
+          {currentStep === 2 && uploadedImage && (
+            <motion.div
+              key="step2"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="grid gap-4 lg:grid-cols-12"
+            >
+              <Card className="overflow-hidden lg:col-span-5">
+                <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-3">
+                  <span className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.18em] text-white/35">
+                    <ImageIcon className="size-3 text-lime" />
+                    Source file
+                  </span>
+                  <Badge variant="muted" className="font-mono">
+                    {uploadedImage.original?.format?.toUpperCase() || "IMG"}
+                  </Badge>
+                </div>
+
+                <div className="p-3">
+                  <div className="checkerboard relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-[18px] border border-white/[0.06] p-3 sm:min-h-[330px]">
+                    <img
+                      src={uploadedImage.url}
+                      alt="Uploaded"
+                      className="max-h-[380px] w-auto max-w-full rounded-lg object-contain shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]"
+                    />
+                    <span className="absolute left-2.5 top-2.5 rounded-full border border-white/10 bg-black/45 px-2 py-0.5 font-mono text-[7.5px] uppercase tracking-[0.14em] text-white/50 backdrop-blur">
+                      Original
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 divide-x divide-white/[0.06] border-t border-white/[0.06]">
+                  <Meta label="Size">
+                    {(uploadedImage.original?.size / 1024).toFixed(2)} KB
+                  </Meta>
+                  <Meta label="Dimensions">
+                    {uploadedImage.original?.width} ×{" "}
+                    {uploadedImage.original?.height}
+                  </Meta>
+                  <Meta label="Format">
+                    {uploadedImage.original?.format?.toUpperCase()}
+                  </Meta>
+                </div>
+              </Card>
+
+              <div className="space-y-4 lg:col-span-7">
+                <Card className="p-4 sm:p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="font-mono text-[9.5px] uppercase tracking-[0.24em] text-lime/70">
+                        Step two
+                      </p>
+                      <h3 className="mt-2 text-xl font-semibold tracking-[-0.03em] text-ink">
+                        What should happen to it?
+                      </h3>
+                    </div>
+                    <span className="hidden font-mono text-[9px] text-white/20 sm:block">
+                      02 / 03
+                    </span>
+                  </div>
+
+                  <div className="mt-5 space-y-2.5">
+                    {operations.map((operation) => {
+                      const Icon = operation.icon;
+                      const busy =
+                        loading && selectedOperation === operation.id;
+
+                      return (
+                        <button
+                          key={operation.id}
+                          type="button"
+                          onClick={operation.action}
+                          disabled={loading}
+                          className="group flex w-full cursor-pointer items-center gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3.5 text-left outline-none transition-[border-color,background-color,transform] duration-300 hover:-translate-y-0.5 hover:border-white/15 hover:bg-white/[0.04] focus-visible:border-lime/40 focus-visible:ring-2 focus-visible:ring-lime/20 disabled:cursor-wait disabled:opacity-70 sm:p-4"
+                        >
+                          <span
+                            className={cn(
+                              "grid size-11 shrink-0 place-items-center rounded-xl border",
+                              operation.accent,
+                            )}
+                          >
+                            {busy ? (
+                              <Loader2 className="size-5 animate-spin" />
+                            ) : (
+                              <Icon className="size-5" strokeWidth={1.8} />
+                            )}
+                          </span>
+
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[13.5px] font-semibold text-ink">
+                              {operation.title}
+                            </span>
+                            <span className="mt-0.5 block text-[11px] leading-relaxed text-white/40">
+                              {operation.description}
+                            </span>
+                          </span>
+
+                          <span className="grid size-8 shrink-0 place-items-center rounded-full border border-white/[0.07] text-white/30 transition-colors duration-300 group-hover:border-lime/30 group-hover:text-lime">
+                            {busy ? (
+                              <Loader2 className="size-3.5 animate-spin" />
+                            ) : (
+                              <ArrowUpRight className="size-3.5" />
+                            )}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </Card>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+                  <Button variant="subtle" onClick={() => setCurrentStep(1)}>
+                    <ArrowLeft className="size-4" />
+                    Upload a different image
+                  </Button>
+                  <span className="flex items-center gap-1.5 text-[10px] text-white/25">
+                    <Sparkles className="size-3 text-lime/60" />
+                    One operation is applied per pass
+                  </span>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* ---------------------------------------------------------- */}
+          {/* Step 3 — preview / transform                               */}
+          {/* ---------------------------------------------------------- */}
+          {currentStep === 3 && uploadedImage && (
+            <motion.div
+              key="step3"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {selectedOperation === "transform" ? (
+                <div className="grid gap-4 xl:grid-cols-12">
+                  <Card className="h-fit p-5 xl:col-span-4 xl:sticky xl:top-24">
+                    <div className="flex items-center justify-between">
+                      <span className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.18em] text-white/35">
+                        <Settings2 className="size-3 text-lime" />
+                        Transform settings
+                      </span>
+                      <span className="font-mono text-[9px] text-white/20">
+                        03 / 03
+                      </span>
+                    </div>
+
+                    <div className="mt-6 space-y-5">
+                      <div>
+                        <FieldLabel>Format</FieldLabel>
+                        <div className="grid grid-cols-5 gap-1 rounded-xl border border-white/[0.07] bg-black/25 p-1">
+                          {FORMAT_OPTIONS.map((option) => (
+                            <button
+                              key={option.value || "keep"}
+                              type="button"
+                              onClick={() =>
+                                setTransformations((prev) => ({
+                                  ...prev,
+                                  format: option.value,
+                                }))
+                              }
+                              className={cn(
+                                "rounded-lg py-2 text-[10px] font-semibold transition-colors duration-200",
+                                transformations.format === option.value
+                                  ? "bg-lime text-[#0a0b06]"
+                                  : "text-white/35 hover:bg-white/[0.05] hover:text-white/70",
+                              )}
+                            >
+                              {option.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <FieldLabel>Quality</FieldLabel>
+                        <div className="relative">
+                          <select
+                            value={transformations.quality}
+                            onChange={(event) =>
+                              setTransformations((prev) => ({
+                                ...prev,
+                                quality: event.target.value,
+                              }))
+                            }
+                            className="h-11 w-full appearance-none rounded-xl border border-white/10 bg-black/25 px-3.5 text-[13px] text-ink outline-none transition-colors hover:border-white/20 focus:border-lime/45 focus:ring-[3px] focus:ring-lime/10"
+                          >
+                            {QUALITY_OPTIONS.map((value) => (
+                              <option
+                                key={value}
+                                value={value}
+                                className="bg-[#15181a] text-ink"
+                              >
+                                {value === "auto" ? "Auto (recommended)" : `${value}%`}
+                              </option>
+                            ))}
+                          </select>
+                          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[9px] text-white/25">
+                            ▾
+                          </span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <FieldLabel>Dimensions</FieldLabel>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div className="relative">
+                            <Input
+                              type="text"
+                              inputMode="numeric"
+                              placeholder="Width"
+                              value={transformations.width}
+                              onChange={(event) => {
+                                const value = event.target.value.replace(/\D/g, "");
+                                setTransformations((prev) => ({
+                                  ...prev,
+                                  width: value,
+                                }));
+                              }}
+                              className="pr-7"
+                            />
+                            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[8px] text-white/25">
+                              px
+                            </span>
+                          </div>
+                          <div className="relative">
+                            <Input
+                              type="text"
+                              inputMode="numeric"
+                              placeholder="Height"
+                              value={transformations.height}
+                              onChange={(event) => {
+                                const value = event.target.value.replace(/\D/g, "");
+                                setTransformations((prev) => ({
+                                  ...prev,
+                                  height: value,
+                                }));
+                              }}
+                              className="pr-7"
+                            />
+                            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[8px] text-white/25">
+                              px
+                            </span>
+                          </div>
+                        </div>
+                        <p className="mt-2 text-[9.5px] leading-relaxed text-white/25">
+                          Leave a field empty to keep the original dimension.
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3.5 py-3">
+                        <div>
+                          <p className="text-[11.5px] font-medium text-ink">
+                            Auto enhance
+                          </p>
+                          <p className="mt-0.5 text-[9.5px] text-white/30">
+                            A subtle lift to colour and contrast
+                          </p>
+                        </div>
+                        <Switch
+                          checked={transformations.enhance}
+                          onCheckedChange={(checked) =>
+                            setTransformations((prev) => ({
+                              ...prev,
+                              enhance: checked,
+                            }))
+                          }
+                          label="Auto enhance"
+                        />
+                      </div>
+                    </div>
+
+                    <Button
+                      onClick={handleTransform}
+                      disabled={loading}
+                      className="mt-6 w-full"
+                    >
+                      {loading ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <Play className="size-4" />
+                      )}
+                      {loading ? "Applying…" : "Apply transform"}
+                    </Button>
+                  </Card>
+
+                  <Card className="p-3 sm:p-4 xl:col-span-8">
+                    <div className="flex items-center justify-between px-1 pb-3">
+                      <span className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.18em] text-white/35">
+                        <ImagePlay className="size-3 text-lime" />
+                        Compare
+                      </span>
+                      <span className="font-mono text-[9px] text-white/20">
+                        {transformations.width || uploadedImage.original?.width} ×{" "}
+                        {transformations.height || uploadedImage.original?.height}
+                      </span>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <ImagePanel
+                        label="Original"
+                        meta={uploadedImage.original?.format?.toUpperCase()}
+                      >
+                        <img
+                          src={uploadedImage.url}
+                          alt="Original"
+                          className="max-h-[420px] w-auto max-w-full rounded-lg object-contain"
+                        />
+                      </ImagePanel>
+
+                      <ImagePanel
+                        label={resultLabel}
+                        meta={
+                          transformedImage
+                            ? transformations.format?.toUpperCase() || "READY"
+                            : "WAITING"
+                        }
+                        action={
+                          transformedImage ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                downloadImage(
+                                  transformedUrl,
+                                  "transformed-image",
+                                )
+                              }
+                              aria-label="Download transformed image"
+                              className="grid size-7 cursor-pointer place-items-center rounded-full border border-lime/25 bg-lime/10 text-lime transition-colors hover:bg-lime/20"
+                            >
+                              <Download className="size-3.5" />
+                            </button>
+                          ) : null
+                        }
+                        checkerboard
+                      >
+                        {transformedImage ? (
+                          <motion.img
+                            initial={{ opacity: 0, scale: 0.96 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            src={transformedUrl}
+                            alt="Transformed"
+                            className="max-h-[420px] w-auto max-w-full rounded-lg object-contain"
+                          />
+                        ) : (
+                          <EmptyPreview
+                            icon={Settings2}
+                            title="Your preview lands here"
+                            copy="Set the format, quality and size, then apply the transform."
+                          />
+                        )}
+                      </ImagePanel>
+                    </div>
+                  </Card>
+                </div>
+              ) : (
+                <div className="mx-auto max-w-5xl">
+                  <Card className="p-3 sm:p-4">
+                    <div className="flex items-center justify-between px-1 pb-3">
+                      <span className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.18em] text-white/35">
+                        <ImagePlay className="size-3 text-lime" />
+                        {selectedOperation === "optimize"
+                          ? "Optimisation complete"
+                          : "Background removed"}
+                      </span>
+                      <Badge variant="muted" className="font-mono">
+                        03 / 03
+                      </Badge>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <ImagePanel
+                        label="Original"
+                        meta={uploadedImage.original?.format?.toUpperCase()}
+                      >
+                        <img
+                          src={uploadedImage.url}
+                          alt="Original"
+                          className="max-h-[460px] w-auto max-w-full rounded-lg object-contain"
+                        />
+                      </ImagePanel>
+
+                      <ImagePanel
+                        label={resultLabel}
+                        meta={simpleResultUrl ? "READY" : "PROCESSING"}
+                        checkerboard
+                        action={
+                          transformedImage ? (
+                            <Button
+                              size="sm"
+                              onClick={() =>
+                                downloadImage(
+                                  simpleResultUrl,
+                                  `${selectedOperation}-image`,
+                                )
+                              }
+                            >
+                              <Download className="size-3.5" />
+                              Download
+                            </Button>
+                          ) : null
+                        }
+                      >
+                        {transformedImage ? (
+                          <motion.img
+                            initial={{ opacity: 0, scale: 0.96 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            src={simpleResultUrl}
+                            alt="Processed"
+                            className="max-h-[460px] w-auto max-w-full rounded-lg object-contain"
+                          />
+                        ) : (
+                          <div className="flex flex-col items-center py-10">
+                            <Loader2 className="size-7 animate-spin text-lime" />
+                            <p className="mt-4 text-[12px] text-white/45">
+                              Processing your image…
+                            </p>
+                          </div>
+                        )}
+                      </ImagePanel>
+                    </div>
+                  </Card>
+                </div>
               )}
 
-              {/* Action Buttons */}
-              <div className="flex justify-center space-x-4 mt-8">
-                <motion.button
-                  onClick={() => setCurrentStep(2)}
-                  className="bg-white/10 border border-white/20 text-white px-6 py-3 rounded-xl font-medium hover:bg-white/20 transition-all duration-300 flex items-center"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <ArrowLeft className="w-5 h-5 mr-2" />
-                  Back
-                </motion.button>
-                <motion.button
-                  onClick={resetEditor}
-                  className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-6 py-3 rounded-xl font-medium hover:shadow-lg transition-all duration-300 flex items-center"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <RefreshCw className="w-5 h-5 mr-2" />
-                  Start Over
-                </motion.button>
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+                <Button variant="subtle" onClick={() => setCurrentStep(2)}>
+                  <ArrowLeft className="size-4" />
+                  Back to operations
+                </Button>
+
+                <div className="flex items-center gap-2">
+                  {transformedImage ? (
+                    <span className="hidden items-center gap-1.5 text-[10px] text-white/25 sm:flex">
+                      <CheckCircle2 className="size-3.5 text-lime/70" />
+                      Ready to download
+                    </span>
+                  ) : null}
+                  <Button variant="outline" onClick={resetEditor}>
+                    <RefreshCw className="size-4" />
+                    Start over
+                  </Button>
+                </div>
               </div>
             </motion.div>
           )}
@@ -819,5 +866,124 @@ const EditorSection = () => {
     </section>
   );
 };
+
+function StepIndicator({ currentStep }) {
+  return (
+    <div className="mx-auto mb-8 flex max-w-md items-center sm:mb-10">
+      {STEPS.map((step, index) => {
+        const complete = currentStep > step.id;
+        const active = currentStep >= step.id;
+
+        return (
+          <React.Fragment key={step.id}>
+            <div className="flex items-center gap-2.5">
+              <span
+                className={cn(
+                  "grid size-8 place-items-center rounded-full border font-mono text-[11px] transition-colors duration-300",
+                  complete
+                    ? "border-lime bg-lime text-[#0a0b06]"
+                    : active
+                      ? "border-lime/45 bg-lime/10 text-lime"
+                      : "border-white/10 bg-white/[0.02] text-white/25",
+                )}
+              >
+                {complete ? (
+                  <Check className="size-3.5" strokeWidth={3} />
+                ) : (
+                  `0${step.id}`
+                )}
+              </span>
+              <span
+                className={cn(
+                  "hidden text-[11px] font-medium transition-colors duration-300 sm:block",
+                  active ? "text-ink" : "text-white/25",
+                )}
+              >
+                {step.label}
+              </span>
+            </div>
+            {index < STEPS.length - 1 && (
+              <span className="relative mx-3 h-px flex-1 overflow-hidden rounded-full bg-white/[0.08]">
+                <span
+                  className={cn(
+                    "absolute inset-y-0 left-0 rounded-full bg-lime transition-[width] duration-500",
+                    currentStep > step.id ? "w-full" : "w-0",
+                  )}
+                />
+              </span>
+            )}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+}
+
+function FieldLabel({ children }) {
+  return (
+    <p className="mb-2 text-[10.5px] font-medium uppercase tracking-[0.12em] text-white/45">
+      {children}
+    </p>
+  );
+}
+
+function Meta({ label, children }) {
+  return (
+    <div className="px-3 py-3 text-center">
+      <p className="font-mono text-[8px] uppercase tracking-[0.14em] text-white/25">
+        {label}
+      </p>
+      <p className="mt-1 truncate text-[10.5px] font-semibold text-white/70">
+        {children}
+      </p>
+    </div>
+  );
+}
+
+function ImagePanel({
+  label,
+  meta,
+  action,
+  checkerboard = false,
+  children,
+}) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-black/20">
+      <div className="flex h-10 items-center justify-between gap-2 border-b border-white/[0.06] px-3">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-white/45">
+          {label}
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="font-mono text-[8px] uppercase tracking-[0.1em] text-white/20">
+            {meta}
+          </span>
+          {action}
+        </span>
+      </div>
+      <div
+        className={cn(
+          "flex min-h-[240px] items-center justify-center p-3 sm:min-h-[300px]",
+          checkerboard && "checkerboard",
+        )}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function EmptyPreview({ icon: Icon, title, copy }) {
+  return (
+    <div className="px-4 py-10 text-center">
+      <span className="mx-auto grid size-11 place-items-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-white/25">
+        <Icon className="size-5" />
+      </span>
+      <p className="mt-4 text-[12px] font-medium text-white/55">{title}</p>
+      <p className="mx-auto mt-1.5 max-w-[24ch] text-[10px] leading-relaxed text-white/25">
+        {copy}
+      </p>
+    </div>
+  );
+}
 
 export default EditorSection;
